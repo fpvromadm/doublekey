@@ -29,6 +29,16 @@ do {
     check(d.keyDown(14, at: 300 * ms), "real press later passes")
 }
 
+// Shortcuts (Command/Control/Option held) are never debounced.
+do {
+    var d = Debouncer(thresholdMs: 40)
+    _ = d.keyDown(49, at: 0, shortcut: true)
+    _ = d.keyUp(49, at: 50 * ms)
+    check(d.keyDown(49, at: 55 * ms, shortcut: true), "fast repeat Command-Space passes")
+    check(d.keyUp(49, at: 90 * ms), "its release passes")
+    check(d.blocked == 0, "nothing blocked")
+}
+
 // Deliberate double tap of the same key passes.
 do {
     var d = Debouncer(thresholdMs: 40)

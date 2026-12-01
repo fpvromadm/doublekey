@@ -16,8 +16,16 @@ struct Debouncer {
     }
 
     /// Returns true if the event should reach the system.
-    mutating func keyDown(_ code: Int, at t: UInt64) -> Bool {
+    /// `shortcut` is true when Command, Control or Option is held. Shortcuts are
+    /// never debounced: system hotkeys like Command-Space (Spotlight) must
+    /// always get their keyDown, and chatter on a shortcut is rare and harmless.
+    mutating func keyDown(_ code: Int, at t: UInt64, shortcut: Bool = false) -> Bool {
         let k = code & 0xFF
+        if shortcut {
+            lastDown = k
+            swallowUp[k] = false
+            return true
+        }
         if k == lastDown, lastUp[k] != 0, t >= lastUp[k], t - lastUp[k] < thresholdNs {
             swallowUp[k] = true
             blocked += 1

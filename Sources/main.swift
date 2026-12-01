@@ -86,7 +86,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return pass }
             let code = Int(event.getIntegerValueField(.keyboardEventKeycode))
             let t = timestamp(event)
-            let keep = type == .keyDown ? debouncer.keyDown(code, at: t) : debouncer.keyUp(code, at: t)
+            let shortcut = !event.flags.intersection([.maskCommand, .maskControl, .maskAlternate]).isEmpty
+            let keep = type == .keyDown
+                ? debouncer.keyDown(code, at: t, shortcut: shortcut)
+                : debouncer.keyUp(code, at: t)
             return keep ? pass : nil
         default:
             return pass
